@@ -11,6 +11,72 @@ namespace MyFirstRestAPI2.NewFolder
     public class StudentController : ControllerBase
     {
 
+        [HttpPost("UploadImage")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+
+        public async Task<IActionResult> UploadImage(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No file uploaded.");
+            }
+
+            var UploadedDirectory = @"D:\UploadedImages";
+            var FileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+            var FilePath = Path.Combine(UploadedDirectory, FileName);
+
+            if (!Directory.Exists(UploadedDirectory))
+            {
+                Directory.CreateDirectory(UploadedDirectory);
+            }
+            using (var stream = new FileStream(FilePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+            return Ok(new { FilePath });
+
+
+        }
+
+
+        [HttpGet("GetImage/{fileName}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+
+        public IActionResult GetImage(string FileName)
+        {
+            var UploadedDirectory = @"D:\UploadedImages";
+            var FilePath = Path.Combine(UploadedDirectory, FileName);
+
+            if (!System.IO.File.Exists(FilePath))
+            {
+                return NotFound("File not found.");
+            }
+
+            var Image = System.IO.File.OpenRead(FilePath);
+            var MimeType = GetMimeType(FilePath);
+
+            return File(Image, MimeType);
+        }
+
+        private string GetMimeType(string filePath)
+        {
+            var extension = Path.GetExtension(filePath).ToLowerInvariant();
+            switch (extension)
+            {
+                case ".jpg":
+                case ".jpeg":
+                    return "image/jpeg";
+                case ".png":
+                    return "image/png";
+                case ".gif":
+                    return "image/gif";
+                default:
+                    return "application/octet-stream";
+            }
+        }
+
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
