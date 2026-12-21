@@ -67,7 +67,7 @@ The database operations are handled through stored procedures.
 1. Clone this repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone (https://github.com/Maldyny/StudentsAPI.git)
 ```
 
 2. Open the solution in Visual Studio.
